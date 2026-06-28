@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Éclat Beauty — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --emerald:    #1B4D3E;
+      --bg-dark:    #0D2B22;
+      --bg-deeper:  #091c15;
+      --copper:     #B87333;
+      --copper-dim: rgba(184,115,51,0.4);
+      --cream:      #F5F0E8;
+      --muted:      rgba(245,240,232,0.55);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deeper);
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: rgba(13,43,34,0.97);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--copper-dim);
+      padding: 1.6rem 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      color: var(--cream);
+      text-decoration: none;
+    }
+    .header-logo span { color: var(--copper); }
+    .header-badge {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--copper);
+      border: 1px solid var(--copper-dim);
+      padding: 0.45rem 1.2rem;
+    }
+
+    /* ── MAIN ── */
+    main { max-width: 100%; margin: 0 auto; padding: 3.5rem 3.5rem 5rem; }
+
+    /* ── SUMMARY CARDS ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+      margin-bottom: 3.5rem;
+    }
+    .stat-card {
+      background: rgba(27,77,62,0.2);
+      border: 1px solid var(--copper-dim);
+      padding: 2.8rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--copper);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .stat-card:hover::before { transform: scaleX(1); }
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 1.1rem;
+      display: block;
+    }
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.6rem;
+      color: var(--cream);
+      line-height: 1;
+      margin-bottom: 0.6rem;
+    }
+    .stat-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      display: flex;
+      gap: 1.4rem;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+      padding: 2rem 2.2rem;
+      background: rgba(13,43,34,0.5);
+      border: 1px solid rgba(184,115,51,0.2);
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .filter-label {
+      font-size: 0.68rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--copper);
+      font-weight: 700;
+    }
+    .filter-input, .filter-select {
+      background: rgba(9,28,21,0.8);
+      border: 1px solid rgba(184,115,51,0.35);
+      color: var(--cream);
+      padding: 0.75rem 1.1rem;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.3s;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 185px;
+    }
+    .filter-input:focus, .filter-select:focus { border-color: var(--copper); }
+    .filter-select option { background: #0d2b22; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+
+    .btn-clear {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid rgba(146,43,33,0.55);
+      color: #e07070;
+      padding: 0.75rem 2rem;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 700;
+    }
+    .btn-clear:hover { background: rgba(146,43,33,0.18); border-color: #e07070; }
+
+    /* ── RESULTS COUNT ── */
+    .results-count {
+      font-size: 0.75rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .results-count strong { color: var(--copper); }
+
+    /* ── TABLE ── */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--copper-dim);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1100px;
+    }
+    thead tr {
+      background: rgba(27,77,62,0.4);
+      border-bottom: 2px solid rgba(184,115,51,0.35);
+    }
+    th {
+      padding: 1.1rem 1.4rem;
+      text-align: left;
+      font-size: 0.68rem;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--copper);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(184,115,51,0.09);
+      transition: background 0.2s;
+    }
+    tbody tr:nth-child(even) {
+      background: rgba(27,77,62,0.07);
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(27,77,62,0.22) !important; }
+    td {
+      padding: 1.25rem 1.4rem;
+      color: var(--cream);
+      font-size: 0.95rem;
+      font-weight: 300;
+      vertical-align: middle;
+    }
+    td strong { font-weight: 700; }
+    td.muted { color: var(--muted); }
+    td.notes-cell {
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--muted);
+    }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 0.35rem 0.85rem;
+      font-weight: 700;
+    }
+    .status-badge.confirmed { background: rgba(46,125,82,0.18); color: #4caf82; border: 1px solid rgba(46,125,82,0.45); }
+    .status-badge.pending   { background: rgba(138,109,0,0.18); color: #d4a017; border: 1px solid rgba(138,109,0,0.45); }
+    .status-badge.cancelled { background: rgba(146,43,33,0.18); color: #e07070; border: 1px solid rgba(146,43,33,0.45); }
+
+    /* Status buttons */
+    .status-btns { display: flex; gap: 0.5rem; flex-wrap: nowrap; }
+    .s-btn {
+      font-size: 0.62rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0.45rem 0.9rem;
+      border: 1px solid;
+      cursor: pointer;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      background: transparent;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+    .s-btn.confirm { border-color: rgba(46,125,82,0.45); color: #4caf82; }
+    .s-btn.confirm:hover, .s-btn.confirm.active { background: rgba(46,125,82,0.22); border-color: #4caf82; }
+    .s-btn.pending { border-color: rgba(138,109,0,0.45); color: #d4a017; }
+    .s-btn.pending:hover, .s-btn.pending.active { background: rgba(138,109,0,0.22); border-color: #d4a017; }
+    .s-btn.cancel  { border-color: rgba(146,43,33,0.45); color: #e07070; }
+    .s-btn.cancel:hover, .s-btn.cancel.active  { background: rgba(146,43,33,0.22); border-color: #e07070; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 7rem 2rem;
+      display: none;
+    }
+    .empty-state p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+    .empty-state span {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-top: 0.8rem;
+      font-family: 'Lato', sans-serif;
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      header { padding: 1.2rem 1.5rem; }
+      .summary-grid { grid-template-columns: 1fr; gap: 1rem; }
+      .controls { flex-direction: column; align-items: stretch; padding: 1.4rem; }
+      .btn-clear { margin-left: 0; }
+      .filter-input, .filter-select { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="header-logo">Éclat <span>Beauty</span></a>
+  <span class="header-badge">Admin Panel</span>
+</header>
+
+<main>
+  <!-- Summary cards -->
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Appointments</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Today's Appointments</div>
+      <div class="stat-value" id="statToday">0</div>
+      <div class="stat-sub" id="statTodayDate">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Most Popular Service</div>
+      <div class="stat-value" style="font-size:1.3rem;line-height:1.3;" id="statService">—</div>
+      <div class="stat-sub" id="statServiceCount"></div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="filter-group">
+      <span class="filter-label">Date</span>
+      <input type="date" id="filterDate" class="filter-input" oninput="renderTable()">
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Status</span>
+      <select id="filterStatus" class="filter-select" onchange="renderTable()">
+        <option value="">All Statuses</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="pending">Pending</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">Stylist</span>
+      <select id="filterStylist" class="filter-select" onchange="renderTable()">
+        <option value="">All Stylists</option>
+        <option value="no-preference">No Preference</option>
+        <option value="emma">Emma</option>
+        <option value="sofia">Sofia</option>
+        <option value="isabella">Isabella</option>
+        <option value="james">James</option>
+      </select>
+    </div>
+    <button class="btn-clear" onclick="clearAll()">Clear All</button>
+  </div>
+
+  <div class="results-count" id="resultsCount"></div>
+
+  <!-- Table -->
+  <div class="table-wrap" id="tableWrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Service</th>
+          <th>Stylist</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Special Requests</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="apptTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" id="emptyState">
+    <p>No appointments yet</p>
+    <span>Appointments will appear here once clients book</span>
+  </div>
+</main>
+
+<script>
+  const STORAGE_KEY = 'eclat_appointments';
+
+  function load() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  }
+
+  function save(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    const [y, m, d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function formatStylist(val) {
+    if (!val || val === 'no-preference') return 'No Preference';
+    return val.charAt(0).toUpperCase() + val.slice(1);
+  }
+
+  function todayISO() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function updateStats() {
+    const all = load();
+    const today = todayISO();
+    const todayCount = all.filter(a => a.date === today).length;
+
+    document.getElementById('statTotal').textContent = all.length;
+    document.getElementById('statToday').textContent = todayCount;
+    document.getElementById('statTodayDate').textContent = formatDate(today);
+
+    if (all.length === 0) {
+      document.getElementById('statService').textContent = '—';
+      document.getElementById('statServiceCount').textContent = '';
+    } else {
+      const freq = {};
+      all.forEach(a => { freq[a.service] = (freq[a.service] || 0) + 1; });
+      const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+      document.getElementById('statService').textContent = top[0];
+      document.getElementById('statServiceCount').textContent = `${top[1]} booking${top[1] > 1 ? 's' : ''}`;
+    }
+  }
+
+  function setStatus(index, status) {
+    const data = load();
+    data[index].status = status;
+    save(data);
+    renderTable();
+    updateStats();
+  }
+
+  function renderTable() {
+    const all = load();
+    const filterDate    = document.getElementById('filterDate').value;
+    const filterStatus  = document.getElementById('filterStatus').value;
+    const filterStylist = document.getElementById('filterStylist').value;
+
+    // Sort newest first (by submittedAt)
+    const sorted = [...all.map((a, i) => ({ ...a, _idx: i }))]
+      .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+
+    const filtered = sorted.filter(a => {
+      if (filterDate    && a.date    !== filterDate)    return false;
+      if (filterStatus  && (a.status || 'pending') !== filterStatus) return false;
+      if (filterStylist && a.stylist !== filterStylist) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('apptTableBody');
+    tbody.innerHTML = '';
+
+    const tableWrap  = document.getElementById('tableWrap');
+    const emptyState = document.getElementById('emptyState');
+    const resultsCount = document.getElementById('resultsCount');
+
+    if (all.length === 0) {
+      tableWrap.style.display  = 'none';
+      emptyState.style.display = 'block';
+      resultsCount.innerHTML   = '';
+      return;
+    }
+
+    tableWrap.style.display  = 'block';
+    emptyState.style.display = 'none';
+    resultsCount.innerHTML   = `Showing <strong>${filtered.length}</strong> of <strong>${all.length}</strong> appointment${all.length !== 1 ? 's' : ''}`;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2.5rem;color:var(--muted);font-style:italic;">No appointments match the current filters.</td></tr>`;
+      return;
+    }
+
+    filtered.forEach((appt, rowNum) => {
+      const status = appt.status || 'pending';
+      const idx    = appt._idx;
+
+      const badgeClass = { confirmed: 'confirmed', pending: 'pending', cancelled: 'cancelled' }[status] || 'pending';
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="muted">${rowNum + 1}</td>
+        <td><strong>${esc(appt.name)}</strong></td>
+        <td class="muted">${esc(appt.phone)}</td>
+        <td class="muted">${esc(appt.email)}</td>
+        <td>${esc(appt.service)}</td>
+        <td class="muted">${formatStylist(appt.stylist)}</td>
+        <td>${formatDate(appt.date)}</td>
+        <td class="muted">${esc(appt.time)}</td>
+        <td class="notes-cell" title="${esc(appt.notes || '')}">${appt.notes ? esc(appt.notes) : '<span style="opacity:0.3">—</span>'}</td>
+        <td><span class="status-badge ${badgeClass}">${status}</span></td>
+        <td>
+          <div class="status-btns">
+            <button class="s-btn confirm ${status === 'confirmed' ? 'active' : ''}" onclick="setStatus(${idx}, 'confirmed')">Confirm</button>
+            <button class="s-btn pending ${status === 'pending'   ? 'active' : ''}" onclick="setStatus(${idx}, 'pending')">Pending</button>
+            <button class="s-btn cancel  ${status === 'cancelled' ? 'active' : ''}" onclick="setStatus(${idx}, 'cancelled')">Cancel</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function esc(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function clearAll() {
+    const count = load().length;
+    if (count === 0) return;
+    if (!confirm(`Delete all ${count} appointment${count !== 1 ? 's' : ''}? This cannot be undone.`)) return;
+    localStorage.removeItem(STORAGE_KEY);
+    updateStats();
+    renderTable();
+  }
+
+  // Init
+  updateStats();
+  renderTable();
+</script>
+</body>
+</html>

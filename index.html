@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Éclat Beauty | Chicago's Premier Luxury Salon</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --deep-emerald: #1B4D3E;
+      --cream: #F5F0E8;
+      --copper: #B87333;
+      --bg-dark: #0D2B22;
+      --text-muted: rgba(245, 240, 232, 0.65);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-dark);
+      color: var(--cream);
+      font-family: 'Lato', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAVIGATION ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1.6rem 5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(9, 28, 21, 0.96);
+      backdrop-filter: blur(12px);
+      padding: 1rem 5rem;
+      border-bottom: 1px solid rgba(184,115,51,0.2);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.65rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--copper); }
+
+    .nav-links { display: flex; gap: 2.8rem; list-style: none; }
+    .nav-links a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      transition: opacity 0.3s, color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 1px;
+      background: var(--copper);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--copper); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-cta {
+      border: 1px solid var(--copper) !important;
+      color: var(--copper) !important;
+      padding: 0.55rem 1.4rem;
+      opacity: 1 !important;
+      transition: background 0.3s, color 0.3s !important;
+    }
+    .nav-cta:hover { background: var(--copper) !important; color: var(--bg-dark) !important; }
+    .nav-cta::after { display: none !important; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      z-index: 1001;
+    }
+    .hamburger span {
+      width: 26px; height: 2px;
+      background: var(--cream);
+      transition: 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    /* ── HERO ── */
+    #hero {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 60%, rgba(27,77,62,0.38) 0%, transparent 70%),
+        linear-gradient(160deg, rgba(9,28,21,0.80) 0%, rgba(13,43,34,0.72) 50%, rgba(10,30,22,0.80) 100%),
+        url('redd-francisco-kD8u0ek52EU-unsplash.jpg') center / cover no-repeat;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent, transparent 90px,
+          rgba(184,115,51,0.025) 90px,
+          rgba(184,115,51,0.025) 91px
+        );
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          transparent, transparent 90px,
+          rgba(184,115,51,0.015) 90px,
+          rgba(184,115,51,0.015) 91px
+        );
+    }
+    .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle var(--dur) ease-in-out var(--del) infinite;
+      filter: blur(var(--blur));
+    }
+
+    .hero-content {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      padding: 2rem;
+    }
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.3s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.8rem, 9vw, 7.5rem);
+      font-weight: 400;
+      line-height: 1.08;
+      color: var(--cream);
+      opacity: 0;
+      animation: fadeUp 1s ease 0.6s forwards;
+    }
+    .hero-title em { font-style: italic; color: var(--copper); }
+    .hero-sub {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(0.85rem, 1.8vw, 1.25rem);
+      font-style: italic;
+      letter-spacing: 5px;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      margin-bottom: 2.8rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 0.9s forwards;
+    }
+    .hero-rule {
+      width: 0; height: 1px;
+      background: var(--copper);
+      margin: 0 auto 2.8rem;
+      opacity: 0;
+      animation: growRule 1s ease 1.1s forwards;
+    }
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin: 0 auto 3rem;
+      line-height: 1.85;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.3s forwards;
+    }
+    .hero-btns {
+      display: flex; gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.6s forwards;
+    }
+
+    .btn-pri {
+      background: linear-gradient(145deg, #1e7a52 0%, #0e4530 50%, #1a6b48 100%);
+      color: #e8f5ee;
+      padding: 1.1rem 3rem;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-family: 'Lato', sans-serif;
+      font-weight: 800;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(60,180,110,0.45);
+      box-shadow:
+        0 6px 28px rgba(14,69,48,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        inset 0 -1px 0 rgba(0,0,0,0.25);
+    }
+    .btn-pri::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 48%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.03) 100%);
+      pointer-events: none;
+    }
+    .btn-pri::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(108deg, transparent 38%, rgba(255,255,255,0.22) 50%, transparent 62%);
+      transform: translateX(-160%);
+      transition: transform 0.55s ease;
+    }
+    .btn-pri:hover::after { transform: translateX(160%); }
+    .btn-pri:hover {
+      transform: translateY(-4px);
+      box-shadow:
+        0 20px 50px rgba(14,69,48,0.7),
+        inset 0 1px 0 rgba(255,255,255,0.28),
+        inset 0 -1px 0 rgba(0,0,0,0.25);
+    }
+
+    .btn-sec {
+      background: linear-gradient(145deg, rgba(27,77,62,0.55) 0%, rgba(10,30,20,0.75) 100%);
+      border: 1px solid rgba(50,160,100,0.4);
+      color: #b8dece;
+      padding: 1.1rem 3rem;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s, color 0.3s;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+      box-shadow:
+        0 4px 20px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .btn-sec::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 48%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.01) 100%);
+      pointer-events: none;
+    }
+    .btn-sec::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(108deg, transparent 38%, rgba(255,255,255,0.14) 50%, transparent 62%);
+      transform: translateX(-160%);
+      transition: transform 0.55s ease;
+    }
+    .btn-sec:hover::after { transform: translateX(160%); }
+    .btn-sec:hover {
+      border-color: rgba(60,180,110,0.6);
+      color: #e2f5ec;
+      transform: translateY(-4px);
+      box-shadow:
+        0 18px 44px rgba(14,69,48,0.45),
+        inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 2.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 0.6rem;
+      opacity: 0;
+      animation: fadeUp 1s ease 2.2s forwards;
+    }
+    .scroll-cue span {
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 44px;
+      background: linear-gradient(to bottom, var(--copper), transparent);
+      animation: pulse 2.2s ease infinite;
+    }
+
+    /* ── SHARED SECTION ── */
+    section { padding: 7rem 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .s-tag {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 1rem;
+    }
+    .s-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.15;
+      color: var(--cream);
+    }
+    .s-title em { font-style: italic; color: var(--copper); }
+    .copper-rule {
+      width: 52px; height: 1px;
+      background: var(--copper);
+      margin: 1.6rem auto;
+    }
+    .copper-rule.left { margin: 1.6rem 0; }
+    .s-desc {
+      color: var(--text-muted);
+      font-size: 0.97rem;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.85;
+      font-weight: 300;
+    }
+    .section-header { text-align: center; margin-bottom: 4.5rem; }
+
+    /* ── SERVICES ── */
+    #services { background: var(--bg-dark); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem;
+    }
+    .service-card {
+      background: linear-gradient(145deg, rgba(27,77,62,0.28), rgba(9,28,21,0.7));
+      border: 1px solid rgba(184,115,51,0.14);
+      padding: 2.8rem 2.2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--copper);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(184,115,51,0.4);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .service-icon {
+      width: 64px; height: 64px;
+      border: 1px solid rgba(184,115,51,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.8rem;
+      font-size: 1.5rem;
+      color: var(--copper);
+      transition: background 0.4s, color 0.4s;
+    }
+    .service-card:hover .service-icon {
+      background: var(--copper);
+      color: var(--bg-dark);
+    }
+    .service-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--cream);
+      margin-bottom: 0.9rem;
+    }
+    .service-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.75;
+      font-weight: 300;
+    }
+    .service-cta {
+      display: inline-block;
+      margin-top: 1.6rem;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--copper);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    .service-cta:hover { border-color: var(--copper); }
+
+    /* ── ABOUT ── */
+    #about {
+      background: linear-gradient(180deg, var(--bg-dark) 0%, #081910 50%, var(--bg-dark) 100%);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 6rem;
+      align-items: center;
+    }
+    .about-visual { position: relative; }
+    .about-frame {
+      aspect-ratio: 3/4;
+      border: 1px solid rgba(184,115,51,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .about-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(13,43,34,0.25);
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+    .about-frame:hover::after { background: rgba(13,43,34,0); }
+    .about-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      transition: all 0.4s ease;
+    }
+    .about-frame:hover .about-photo { transform: scale(1.03); }
+    .about-stamp {
+      position: absolute;
+      bottom: -1.5rem; right: -1.5rem;
+      width: 130px; height: 130px;
+      background: var(--copper);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .stamp-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      color: var(--bg-dark);
+      line-height: 1;
+    }
+    .stamp-txt {
+      font-size: 0.6rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(9,28,21,0.75);
+      margin-top: 0.2rem;
+    }
+    .about-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.9;
+      font-weight: 300;
+      margin-bottom: 1.4rem;
+    }
+    .about-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.8rem;
+      padding-top: 2.8rem;
+      border-top: 1px solid rgba(184,115,51,0.18);
+    }
+    .stat { text-align: center; }
+    .stat-n {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.1rem;
+      color: var(--copper);
+      display: block;
+    }
+    .stat-l {
+      font-size: 0.7rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ── GALLERY ── */
+    #gallery { background: var(--bg-dark); }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 400px 400px;
+      gap: 1rem;
+    }
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      height: 400px;
+    }
+    .g-bg {
+      width: 100%; height: 100%;
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.4s ease;
+    }
+    .gallery-item:hover .g-bg { transform: scale(1.05); }
+    .g-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(9,28,21,0.42);
+      z-index: 0;
+      transition: background 0.4s ease;
+    }
+    .gallery-item:hover .g-bg::before { background: rgba(9,28,21,0.25); }
+    .g-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(9,28,21,0.92) 0%, transparent 55%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.8rem;
+    }
+    .gallery-item:hover .g-overlay { opacity: 1; }
+    .g-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--cream);
+      transform: translateY(18px);
+      transition: transform 0.4s;
+    }
+    .g-sub {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-top: 0.3rem;
+      font-family: 'Lato', sans-serif;
+    }
+    .gallery-item:hover .g-label { transform: translateY(0); }
+
+    /* ── PRICING ── */
+    #pricing {
+      background: linear-gradient(180deg, var(--bg-dark) 0%, #07160f 50%, var(--bg-dark) 100%);
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 2rem;
+    }
+    .pricing-card {
+      border: 1px solid rgba(184,115,51,0.5);
+      padding: 2.8rem;
+      position: relative;
+      background: rgba(255,255,255,0.03);
+      transition: all 0.4s ease;
+      cursor: default;
+    }
+    .pricing-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+      border-color: rgba(184,115,51,0.8);
+      transition: transform 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .feat-tag {
+      position: absolute;
+      top: -1px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--copper);
+      color: var(--bg-dark);
+      font-size: 0.6rem;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 0.3rem 1.2rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .p-cat {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 1.5rem;
+    }
+    .p-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--cream);
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(184,115,51,0.15);
+    }
+    .p-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid rgba(245,240,232,0.06);
+    }
+    .p-row:last-child { border-bottom: none; }
+    .p-svc { font-size: 0.88rem; color: var(--text-muted); font-weight: 300; }
+    .p-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--copper);
+    }
+
+    /* ── APPOINTMENT ── */
+    #appointment {
+      padding: 140px 40px;
+      background:
+        radial-gradient(ellipse 90% 60% at 50% 40%, rgba(27,77,62,0.35) 0%, transparent 70%),
+        linear-gradient(180deg, #091c15 0%, #0d2b22 50%, #091c15 100%);
+    }
+
+    .appt-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: rgba(13,43,34,0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(184,115,51,0.55);
+      padding: 90px 100px;
+      position: relative;
+      box-shadow:
+        0 40px 100px rgba(0,0,0,0.55),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+
+    .appt-wrap::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      border: 1px solid rgba(184,115,51,0.15);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Inner header */
+    .appt-inner-header {
+      text-align: center;
+      margin-bottom: 4rem;
+      position: relative;
+      z-index: 1;
+    }
+    .appt-inner-header .s-tag {
+      font-size: 0.65rem;
+      letter-spacing: 6px;
+      margin-bottom: 1.2rem;
+    }
+    .appt-inner-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 400;
+      color: var(--cream);
+      line-height: 1.12;
+      letter-spacing: 0.5px;
+    }
+    .appt-inner-title em { font-style: italic; color: var(--copper); }
+    .appt-inner-rule {
+      width: 56px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+      margin: 1.8rem auto 1.4rem;
+    }
+    .appt-inner-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.85;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px 64px;
+      margin-bottom: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .f-group {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .f-group.full { grid-column: 1 / -1; }
+
+    /* Labels */
+    .f-label {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #B87333;
+      margin-bottom: 14px;
+      font-weight: 400;
+    }
+
+    /* Inputs */
+    .f-input, .f-select {
+      display: block;
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(245,240,232,0.15);
+      padding: 18px 0;
+      color: #F5F0E8;
+      font-family: 'Lato', sans-serif;
+      font-size: 15px;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      transition: border-bottom-color 0.3s ease;
+    }
+    .f-input:focus, .f-select:focus {
+      outline: none;
+      border-bottom-color: transparent;
+    }
+    .f-input::placeholder { color: rgba(245,240,232,0.2); font-weight: 300; }
+    .f-select option { background: #0d2b22; color: #F5F0E8; }
+
+    /* Animated copper underline — slides left → right on focus */
+    .f-underline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .f-underline::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(245,240,232,0.15);
+    }
+    .f-underline::after {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: #B87333;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .f-input:focus ~ .f-underline::after,
+    .f-select:focus ~ .f-underline::after { transform: scaleX(1); }
+
+    /* Select arrow */
+    .f-select-wrap { position: relative; }
+    .f-select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      width: 6px; height: 6px;
+      border-right: 1px solid rgba(184,115,51,0.7);
+      border-bottom: 1px solid rgba(184,115,51,0.7);
+      transform: translateY(-70%) rotate(45deg);
+      pointer-events: none;
+      transition: border-color 0.3s;
+    }
+
+    /* Date picker icon */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.6) sepia(1) saturate(3) hue-rotate(340deg);
+      cursor: pointer;
+      opacity: 0.5;
+    }
+
+    /* Divider */
+    .form-divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(184,115,51,0.3), transparent);
+      margin: 52px 0 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Submit button */
+    .f-submit {
+      display: block;
+      width: 100%;
+      padding: 24px;
+      background: #B87333;
+      color: #091c15;
+      border: 1px solid #B87333;
+      font-family: 'Lato', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.45s ease, color 0.45s ease, box-shadow 0.45s ease;
+      margin-top: 0;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 8px 32px rgba(184,115,51,0.25);
+    }
+    .f-submit span { pointer-events: none; }
+    .f-submit:hover {
+      background: rgba(13,43,34,0.6);
+      color: #B87333;
+      box-shadow: 0 8px 40px rgba(184,115,51,0.15);
+    }
+
+    .f-note {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.72rem;
+      color: rgba(245,240,232,0.22);
+      letter-spacing: 0.5px;
+      line-height: 1.8;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Error state */
+    .f-input.error, .f-select.error, .f-textarea.error {
+      border-bottom-color: #c0392b;
+    }
+    .f-input.error ~ .f-underline::before,
+    .f-select.error ~ .f-underline::before,
+    .f-textarea.error ~ .f-underline::before {
+      background: rgba(192,57,43,0.35);
+    }
+
+    /* Textarea */
+    .f-textarea {
+      resize: none;
+      min-height: 72px;
+      line-height: 1.7;
+    }
+
+    /* Success message */
+    .appt-success {
+      display: none;
+      text-align: center;
+      padding: 3rem 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .appt-success-icon {
+      width: 68px; height: 68px;
+      border: 1px solid rgba(184,115,51,0.5);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 2rem;
+      font-size: 1.6rem;
+      color: var(--copper);
+    }
+    .appt-success h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 1.2rem;
+      line-height: 1.25;
+    }
+    .appt-success p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.85;
+      max-width: 400px;
+      margin: 0 auto 2.2rem;
+    }
+    .appt-success-reset {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--copper);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(184,115,51,0.35);
+      padding-bottom: 3px;
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Lato', sans-serif;
+      transition: border-color 0.3s;
+    }
+    .appt-success-reset:hover { border-bottom-color: var(--copper); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #060e09;
+      padding: 4.5rem 2rem 2rem;
+      border-top: 1px solid rgba(184,115,51,0.12);
+    }
+    .footer-top {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.2fr;
+      gap: 3rem;
+      margin-bottom: 3.5rem;
+    }
+    .f-brand-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      color: var(--cream);
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 1rem;
+      text-decoration: none;
+    }
+    .f-brand-logo span { color: var(--copper); }
+    .f-brand-desc {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.85;
+      font-weight: 300;
+      max-width: 270px;
+      margin-bottom: 1.8rem;
+    }
+    .social-row { display: flex; gap: 0.9rem; }
+    .social-a {
+      width: 38px; height: 38px;
+      border: 1px solid rgba(184,115,51,0.28);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .social-a:hover {
+      border-color: var(--copper);
+      color: var(--copper);
+      background: rgba(184,115,51,0.08);
+    }
+    .f-col h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.95rem;
+      color: var(--cream);
+      margin-bottom: 1.6rem;
+      letter-spacing: 0.5px;
+    }
+    .f-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+    .f-list a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 300;
+      transition: color 0.3s;
+    }
+    .f-list a:hover { color: var(--copper); }
+    .f-contact-item {
+      display: flex; align-items: flex-start;
+      gap: 0.75rem; margin-bottom: 0.9rem;
+    }
+    .f-contact-item i {
+      color: var(--copper);
+      font-size: 0.78rem;
+      margin-top: 0.18rem;
+      flex-shrink: 0;
+    }
+    .f-contact-item span {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(184,115,51,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .f-copy { color: rgba(245,240,232,0.28); font-size: 0.78rem; letter-spacing: 0.5px; }
+    .f-legal { display: flex; gap: 2rem; }
+    .f-legal a {
+      color: rgba(245,240,232,0.28);
+      text-decoration: none;
+      font-size: 0.78rem;
+      transition: color 0.3s;
+    }
+    .f-legal a:hover { color: var(--copper); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes growRule {
+      from { width: 0; opacity: 0; }
+      to   { width: 60px; opacity: 1; }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 0.35; transform: scaleY(1); }
+      50%      { opacity: 1;    transform: scaleY(1.25); }
+    }
+    @keyframes twinkle {
+      0%   { opacity: 0;             transform: translate(0, 0) scale(0.6); }
+      15%  { opacity: var(--peak); }
+      50%  { opacity: calc(var(--peak) * 0.35); transform: translate(var(--dx), var(--dy)) scale(1.1); }
+      85%  { opacity: var(--peak); }
+      100% { opacity: 0;             transform: translate(0, 0) scale(0.6); }
+    }
+
+    /* scroll-reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.1s; }
+    .d2 { transition-delay: 0.2s; }
+    .d3 { transition-delay: 0.3s; }
+    .d4 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      nav.scrolled { padding: 0.9rem 2rem; }
+      .nav-links {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(7,18,12,0.98);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 2.4rem;
+        z-index: 999;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { font-size: 1rem; }
+      .hamburger { display: flex; }
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .about-visual { display: none; }
+      .gallery-grid {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto;
+      }
+      .gallery-grid .gallery-item { height: 260px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .footer-top .footer-brand,
+      .footer-top > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 5rem 1.4rem; }
+      .hero-title { font-size: 3rem; }
+      .form-grid { grid-template-columns: 1fr; gap: 36px 0; }
+      .appt-wrap { padding: 52px 36px 60px; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-grid .gallery-item { height: 240px; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+      .about-stats { grid-template-columns: repeat(3, 1fr); }
+      .pricing-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAVIGATION ─── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Éclat <span>Beauty</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#appointment" class="nav-cta">Book Now</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Chicago's Premier Luxury Salon</p>
+    <h1 class="hero-title">Éclat <em>Beauty</em></h1>
+    <p class="hero-sub">The Art of Refined Beauty</p>
+    <div class="hero-rule"></div>
+    <p class="hero-desc">
+      Where world-class artistry meets unparalleled luxury. Experience beauty
+      rituals curated for the discerning clientele of Chicago's Gold Coast.
+    </p>
+    <div class="hero-btns">
+      <a href="#appointment" class="btn-pri">Book Appointment</a>
+      <a href="#services" class="btn-sec">Explore Services</a>
+    </div>
+  </div>
+
+  <div class="scroll-cue">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section id="services">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="s-tag">What We Offer</span>
+      <h2 class="s-title">Curated <em>Services</em></h2>
+      <div class="copper-rule"></div>
+      <p class="s-desc">Each service is an experience — a bespoke ritual designed to restore, elevate, and transform.</p>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal d1">
+        <div class="service-icon"><i class="fas fa-cut"></i></div>
+        <h3 class="service-name">Hair Services</h3>
+        <p class="service-desc">Precision cuts, color artistry, and transformative treatments by our master stylists. From balayage to keratin therapy, your hair is our canvas.</p>
+        <a href="#pricing" class="service-cta">View Pricing →</a>
+      </div>
+      <div class="service-card reveal d2">
+        <div class="service-icon"><i class="fas fa-hand-sparkles"></i></div>
+        <h3 class="service-name">Manicure &amp; Pedicure</h3>
+        <p class="service-desc">Indulgent nail rituals featuring premium organic products. Gel, acrylics, nail art, and signature Éclat treatments for hands and feet.</p>
+        <a href="#pricing" class="service-cta">View Pricing →</a>
+      </div>
+      <div class="service-card reveal d3">
+        <div class="service-icon"><i class="fas fa-spa"></i></div>
+        <h3 class="service-name">Skin Care</h3>
+        <p class="service-desc">Advanced facial treatments, microdermabrasion, and bespoke skincare rituals tailored to your unique complexion by certified estheticians.</p>
+        <a href="#pricing" class="service-cta">View Pricing →</a>
+      </div>
+      <div class="service-card reveal d4">
+        <div class="service-icon"><i class="fas fa-eye"></i></div>
+        <h3 class="service-name">Brow &amp; Lash</h3>
+        <p class="service-desc">Expert brow shaping, tinting, and lamination. Lash extensions and lifts that frame your eyes with effortless elegance. Precision is our promise.</p>
+        <a href="#pricing" class="service-cta">View Pricing →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── ABOUT ─── -->
+<section id="about">
+  <div class="container about-grid">
+    <div class="about-visual reveal">
+      <div class="about-frame">
+        <img src="lance-reis-XdrKZj_K_sQ-unsplash.jpg" alt="Éclat Beauty Studio" class="about-photo">
+      </div>
+      <div class="about-stamp">
+        <span class="stamp-num">12</span>
+        <span class="stamp-txt">Years of<br>Excellence</span>
+      </div>
+    </div>
+
+    <div class="about-content">
+      <span class="s-tag reveal">Our Story</span>
+      <h2 class="s-title reveal">Beauty Without <em>Compromise</em></h2>
+      <div class="copper-rule left reveal"></div>
+
+      <p class="about-text reveal">
+        Founded in 2013 on Chicago's iconic Gold Coast, Éclat Beauty was born from a singular vision: to create a sanctuary where luxury and artistry converge. Our name — French for "brilliance" — reflects the radiance we cultivate in every client who walks through our doors.
+      </p>
+      <p class="about-text reveal d1">
+        With a team of internationally trained stylists and estheticians, we blend European beauty traditions with cutting-edge techniques. Every visit is a private, unhurried experience tailored to your personal aesthetic.
+      </p>
+
+      <div class="about-stats reveal d2">
+        <div class="stat">
+          <span class="stat-n">2,400+</span>
+          <span class="stat-l">Clients</span>
+        </div>
+        <div class="stat">
+          <span class="stat-n">18</span>
+          <span class="stat-l">Specialists</span>
+        </div>
+        <div class="stat">
+          <span class="stat-n">4.9<span style="font-size:1.2rem;color:var(--copper)">★</span></span>
+          <span class="stat-l">Rating</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GALLERY ─── -->
+<section id="gallery">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="s-tag">Our Work</span>
+      <h2 class="s-title">The <em>Gallery</em></h2>
+      <div class="copper-rule"></div>
+      <p class="s-desc">A glimpse into the world of Éclat — where every detail is considered, every transformation is personal.</p>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item reveal d1">
+        <div class="g-bg" style="background-image: url('adam-winger-VjRpkGtS55w-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">The Studio<span class="g-sub">HAIR SALON</span></div>
+        </div>
+      </div>
+      <div class="gallery-item reveal d2">
+        <div class="g-bg" style="background-image: url('lindsay-cash-Md_DhaFsnCQ-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">Hair Care<span class="g-sub">THE HAIR STUDIO</span></div>
+        </div>
+      </div>
+      <div class="gallery-item reveal d3">
+        <div class="g-bg" style="background-image: url('ayo-ogunseinde-UqT55tGBqzI-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">Signature Style<span class="g-sub">HAIR ARTISTRY</span></div>
+        </div>
+      </div>
+      <div class="gallery-item reveal d2">
+        <div class="g-bg" style="background-image: url('kamila-maciejewska-b2bXKspL5MY-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">Brow &amp; Lash<span class="g-sub">PRECISION STUDIO</span></div>
+        </div>
+      </div>
+      <div class="gallery-item reveal d3">
+        <div class="g-bg" style="background-image: url('bryony-elena-tXwBDZS2JxQ-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">Luxury Nails<span class="g-sub">NAIL ATELIER</span></div>
+        </div>
+      </div>
+      <div class="gallery-item reveal d4">
+        <div class="g-bg" style="background-image: url('hayley-kim-studios-sRSRuxkOuzI-unsplash.jpg')"></div>
+        <div class="g-overlay">
+          <div class="g-label">Lash Extensions<span class="g-sub">BROW &amp; LASH BAR</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="s-tag">Investment in You</span>
+      <h2 class="s-title">Our <em>Pricing</em></h2>
+      <div class="copper-rule"></div>
+      <p class="s-desc">Transparent pricing, extraordinary value. Each service reflects the quality of products and expertise we bring.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal d1">
+        <div class="p-cat">Hair Services</div>
+        <h3 class="p-title">The Hair Studio</h3>
+        <div class="p-row"><span class="p-svc">Women's Cut &amp; Style</span><span class="p-price">$95+</span></div>
+        <div class="p-row"><span class="p-svc">Men's Cut &amp; Style</span><span class="p-price">$65+</span></div>
+        <div class="p-row"><span class="p-svc">Balayage</span><span class="p-price">$250+</span></div>
+        <div class="p-row"><span class="p-svc">Full Color</span><span class="p-price">$140+</span></div>
+        <div class="p-row"><span class="p-svc">Highlights / Lowlights</span><span class="p-price">$180+</span></div>
+        <div class="p-row"><span class="p-svc">Keratin Treatment</span><span class="p-price">$320+</span></div>
+        <div class="p-row"><span class="p-svc">Blowout &amp; Style</span><span class="p-price">$65</span></div>
+      </div>
+
+      <div class="pricing-card featured reveal d2">
+        <div class="p-cat">Nail Services</div>
+        <h3 class="p-title">Nail Atelier</h3>
+        <div class="p-row"><span class="p-svc">Classic Manicure</span><span class="p-price">$45</span></div>
+        <div class="p-row"><span class="p-svc">Gel Manicure</span><span class="p-price">$65</span></div>
+        <div class="p-row"><span class="p-svc">Acrylic Full Set</span><span class="p-price">$95</span></div>
+        <div class="p-row"><span class="p-svc">Nail Art (per nail)</span><span class="p-price">$8+</span></div>
+        <div class="p-row"><span class="p-svc">Classic Pedicure</span><span class="p-price">$65</span></div>
+        <div class="p-row"><span class="p-svc">Deluxe Pedicure</span><span class="p-price">$85</span></div>
+        <div class="p-row"><span class="p-svc">Spa Pedicure</span><span class="p-price">$110</span></div>
+      </div>
+
+      <div class="pricing-card reveal d3">
+        <div class="p-cat">Skin &amp; Lash</div>
+        <h3 class="p-title">Skin &amp; Brow Studio</h3>
+        <div class="p-row"><span class="p-svc">Signature Facial</span><span class="p-price">$155</span></div>
+        <div class="p-row"><span class="p-svc">Microdermabrasion</span><span class="p-price">$195</span></div>
+        <div class="p-row"><span class="p-svc">Chemical Peel</span><span class="p-price">$175</span></div>
+        <div class="p-row"><span class="p-svc">Brow Shaping</span><span class="p-price">$45</span></div>
+        <div class="p-row"><span class="p-svc">Brow Lamination</span><span class="p-price">$110</span></div>
+        <div class="p-row"><span class="p-svc">Lash Extensions (Full)</span><span class="p-price">$220</span></div>
+        <div class="p-row"><span class="p-svc">Lash Lift &amp; Tint</span><span class="p-price">$130</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── APPOINTMENT ─── -->
+<section id="appointment">
+  <div class="container">
+    <div class="section-header reveal">
+      <span class="s-tag">Reserve Your Experience</span>
+      <h2 class="s-title">Schedule Your <em>Visit</em></h2>
+      <div class="copper-rule"></div>
+      <p class="s-desc">An exclusive experience awaits. Reserve your private appointment and let us craft your ideal beauty ritual.</p>
+    </div>
+
+    <div class="appt-wrap reveal">
+      <!-- Inner form header -->
+      <div class="appt-inner-header">
+        <span class="s-tag">Éclat Beauty · Gold Coast, Chicago</span>
+        <h3 class="appt-inner-title">Your <em>Transformation</em> Begins Here</h3>
+        <div class="appt-inner-rule"></div>
+        <p class="appt-inner-desc">We'll confirm your booking within 24 hours. For same-day reservations,<br>please call us at <span style="color:var(--copper)">(312) 555-0192</span>.</p>
+      </div>
+
+      <!-- Success message -->
+      <div class="appt-success" id="apptSuccess">
+        <div class="appt-success-icon">✓</div>
+        <span class="s-tag">Appointment Requested</span>
+        <h3>Your appointment request<br>has been received!</h3>
+        <p>We'll confirm via phone within 2 hours.<br>Thank you for choosing Éclat Beauty.</p>
+        <button class="appt-success-reset" onclick="resetApptForm()">Book Another Appointment</button>
+      </div>
+
+      <form id="apptForm" onsubmit="handleSubmit(event)" novalidate>
+        <div class="form-grid">
+          <div class="f-group">
+            <label class="f-label">Full Name</label>
+            <input type="text" id="nameInput" class="f-input" placeholder="Your full name">
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Phone Number</label>
+            <input type="tel" id="phoneInput" class="f-input" placeholder="(312) 000-0000">
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Email</label>
+            <input type="email" id="emailInput" class="f-input" placeholder="your@email.com">
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Service</label>
+            <div class="f-select-wrap">
+              <select id="serviceInput" class="f-select f-input">
+                <option value="" disabled selected>Select a service</option>
+                <option>Women's Cut &amp; Style</option>
+                <option>Balayage</option>
+                <option>Full Color</option>
+                <option>Classic Manicure</option>
+                <option>Gel Manicure</option>
+                <option>Signature Facial</option>
+                <option>Brow Shaping</option>
+                <option>Lash Extensions</option>
+              </select>
+            </div>
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Stylist</label>
+            <div class="f-select-wrap">
+              <select id="stylistInput" class="f-select f-input">
+                <option value="" disabled selected>Select a stylist</option>
+                <option value="no-preference">No Preference</option>
+                <option value="emma">Emma</option>
+                <option value="sofia">Sofia</option>
+                <option value="isabella">Isabella</option>
+                <option value="james">James</option>
+              </select>
+            </div>
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Preferred Date</label>
+            <input type="date" id="dateInput" class="f-input">
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group">
+            <label class="f-label">Preferred Time</label>
+            <div class="f-select-wrap">
+              <select id="timeInput" class="f-select f-input">
+                <option value="" disabled selected>Select a time</option>
+                <option>9:00 AM</option>
+                <option>10:00 AM</option>
+                <option>11:00 AM</option>
+                <option>12:00 PM</option>
+                <option>1:00 PM</option>
+                <option>2:00 PM</option>
+                <option>3:00 PM</option>
+                <option>4:00 PM</option>
+                <option>5:00 PM</option>
+              </select>
+            </div>
+            <span class="f-underline"></span>
+          </div>
+          <div class="f-group full">
+            <label class="f-label">Special Requests <span style="opacity:0.45;font-size:8px;letter-spacing:2px;">— OPTIONAL</span></label>
+            <textarea id="notesInput" class="f-input f-textarea" placeholder="Any preferences or notes for your stylist…" rows="3"></textarea>
+            <span class="f-underline"></span>
+          </div>
+        </div>
+
+        <div class="form-divider"></div>
+        <button type="submit" class="f-submit" id="submitBtn"><span>Schedule Your Visit</span></button>
+        <p class="f-note">By reserving an appointment you agree to our 24-hour cancellation policy.<br>A confirmation will be sent to you shortly.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#hero" class="f-brand-logo">Éclat <span>Beauty</span></a>
+      <p class="f-brand-desc">Chicago's premier luxury salon, where world-class artistry meets the finest in beauty. Located in the heart of the Gold Coast since 2013.</p>
+      <div class="social-row">
+        <a href="#" class="social-a" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="social-a" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" class="social-a" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        <a href="#" class="social-a" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+
+    <div class="f-col">
+      <h4>Services</h4>
+      <ul class="f-list">
+        <li><a href="#services">Hair Services</a></li>
+        <li><a href="#services">Manicure &amp; Pedicure</a></li>
+        <li><a href="#services">Skin Care</a></li>
+        <li><a href="#services">Brow &amp; Lash</a></li>
+        <li><a href="#services">Bridal Packages</a></li>
+      </ul>
+    </div>
+
+    <div class="f-col">
+      <h4>Salon</h4>
+      <ul class="f-list">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#appointment">Book Appointment</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+
+    <div class="f-col">
+      <h4>Contact</h4>
+      <div class="f-contact-item">
+        <i class="fas fa-map-marker-alt"></i>
+        <span>840 N. Michigan Ave, Suite 400<br>Chicago, IL 60611</span>
+      </div>
+      <div class="f-contact-item">
+        <i class="fas fa-phone"></i>
+        <span>(312) 555-0192</span>
+      </div>
+      <div class="f-contact-item">
+        <i class="fas fa-envelope"></i>
+        <span>hello@eclatbeauty.com</span>
+      </div>
+      <div class="f-contact-item">
+        <i class="fas fa-clock"></i>
+        <span>Mon – Sat: 9 am – 8 pm<br>Sunday: 10 am – 6 pm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="f-copy">© 2024 Éclat Beauty. All rights reserved. Chicago, IL.</p>
+    <div class="f-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cancellation Policy</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── SCRIPTS ─── -->
+<script>
+  /* Navbar scroll */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* Mobile menu */
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+    document.getElementById('hamburger').classList.toggle('open');
+  }
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.addEventListener('click', () => {
+      document.getElementById('navLinks').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+    });
+  });
+
+  /* Scroll reveal */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* Star field */
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 0.7 + Math.random() * 2.4;
+    p.style.width  = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = (Math.random() * 100) + '%';
+    p.style.top  = (Math.random() * 100) + '%';
+    const copper = Math.random() < 0.28;
+    p.style.background = copper
+      ? 'rgba(184,115,51,0.95)'
+      : 'rgba(245,240,232,0.95)';
+    p.style.boxShadow = copper
+      ? `0 0 ${size * 3}px ${size * 1.5}px rgba(184,115,51,0.35)`
+      : `0 0 ${size * 3}px ${size * 1.5}px rgba(245,240,232,0.25)`;
+    p.style.setProperty('--dur',  (3 + Math.random() * 9) + 's');
+    p.style.setProperty('--del',  (Math.random() * 12) + 's');
+    p.style.setProperty('--blur', (Math.random() * 0.9).toFixed(2) + 'px');
+    p.style.setProperty('--peak', (0.25 + Math.random() * 0.65).toFixed(2));
+    p.style.setProperty('--dx',   (Math.random() * 8 - 4).toFixed(1) + 'px');
+    p.style.setProperty('--dy',   (Math.random() * 8 - 4).toFixed(1) + 'px');
+    pc.appendChild(p);
+  }
+
+  /* Parallax hero */
+  const heroBg = document.getElementById('heroBg');
+  const heroContent = document.querySelector('.hero-content');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < window.innerHeight) {
+      heroBg.style.transform = `translateY(${y * 0.38}px)`;
+      heroContent.style.transform = `translateY(${y * 0.14}px)`;
+    }
+  }, { passive: true });
+
+  /* Date input minimum */
+  document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
+
+  /* Form submit */
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const required = [
+      { id: 'nameInput',    check: v => v.trim() !== '' },
+      { id: 'phoneInput',   check: v => v.trim() !== '' },
+      { id: 'emailInput',   check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) },
+      { id: 'serviceInput', check: v => v !== '' },
+      { id: 'stylistInput', check: v => v !== '' },
+      { id: 'dateInput',    check: v => v !== '' },
+      { id: 'timeInput',    check: v => v !== '' },
+    ];
+
+    let valid = true;
+    required.forEach(({ id, check }) => {
+      const el = document.getElementById(id);
+      el.classList.remove('error');
+      if (!check(el.value)) {
+        el.classList.add('error');
+        valid = false;
+      }
+    });
+
+    if (!valid) return;
+
+    const appt = {
+      name:      document.getElementById('nameInput').value.trim(),
+      phone:     document.getElementById('phoneInput').value.trim(),
+      email:     document.getElementById('emailInput').value.trim(),
+      service:   document.getElementById('serviceInput').value,
+      stylist:   document.getElementById('stylistInput').value,
+      date:      document.getElementById('dateInput').value,
+      time:      document.getElementById('timeInput').value,
+      notes:     document.getElementById('notesInput').value.trim(),
+      submittedAt: new Date().toISOString()
+    };
+
+    const existing = JSON.parse(localStorage.getItem('eclat_appointments') || '[]');
+    existing.push(appt);
+    localStorage.setItem('eclat_appointments', JSON.stringify(existing));
+
+    document.getElementById('apptForm').style.display = 'none';
+    document.getElementById('apptSuccess').style.display = 'block';
+  }
+
+  function resetApptForm() {
+    document.getElementById('apptForm').reset();
+    document.getElementById('apptForm').style.display = 'block';
+    document.getElementById('apptSuccess').style.display = 'none';
+    document.querySelectorAll('.f-input.error, .f-select.error').forEach(el => el.classList.remove('error'));
+  }
+</script>
+</body>
+</html>
