@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Éclat Beauty — Admin Panel</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --emerald:    #1B4D3E;
@@ -381,19 +382,25 @@
 </main>
 
 <script>
-  const STORAGE_KEY = 'eclat_appointments';
+  /* Supabase */
+  const { createClient } = supabase;
+  const supabaseClient = createClient(
+    'https://cfrkxlgiddhduudetros.supabase.co',
+    'sb_publishable_2S6fpRRsn__B_2em4Q_vlA_omIM69Gs'
+  );
 
-  function load() {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  async function loadAll() {
+    const { data, error } = await supabaseClient
+      .from('appointments')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) { console.error(error); return []; }
+    return data;
   }
 
-  function save(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
-
-  function formatDate(iso) {
-    if (!iso) return '—';
-    const [y, m, d] = iso.split('-');
+  function formatDate(val) {
+    if (!val) return '—';
+    const [y, m, d] = val.split('-');
     return `${d}/${m}/${y}`;
   }
 
@@ -406,8 +413,8 @@
     return new Date().toISOString().split('T')[0];
   }
 
-  function updateStats() {
-    const all = load();
+  async function updateStats() {
+    const all = await loadAll();
     const today = todayISO();
     const todayCount = all.filter(a => a.date === today).length;
 
@@ -427,37 +434,31 @@
     }
   }
 
-  function setStatus(index, status) {
-    const data = load();
-    data[index].status = status;
-    save(data);
-    renderTable();
-    updateStats();
+  async function setStatus(id, status) {
+    await supabaseClient.from('appointments').update({ status }).eq('id', id);
+    await renderTable();
+    await updateStats();
   }
 
-  function renderTable() {
-    const all = load();
+  async function renderTable() {
+    const all = await loadAll();
     const filterDate    = document.getElementById('filterDate').value;
     const filterStatus  = document.getElementById('filterStatus').value;
     const filterStylist = document.getElementById('filterStylist').value;
 
-    // Sort newest first (by submittedAt)
-    const sorted = [...all.map((a, i) => ({ ...a, _idx: i }))]
-      .sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
-
-    const filtered = sorted.filter(a => {
-      if (filterDate    && a.date    !== filterDate)    return false;
-      if (filterStatus  && (a.status || 'pending') !== filterStatus) return false;
-      if (filterStylist && a.stylist !== filterStylist) return false;
+    const filtered = all.filter(a => {
+      if (filterDate    && a.date    !== filterDate)                    return false;
+      if (filterStatus  && (a.status || 'pending') !== filterStatus)    return false;
+      if (filterStylist && a.stylist !== filterStylist)                 return false;
       return true;
     });
 
-    const tbody = document.getElementById('apptTableBody');
-    tbody.innerHTML = '';
-
-    const tableWrap  = document.getElementById('tableWrap');
-    const emptyState = document.getElementById('emptyState');
+    const tbody        = document.getElementById('apptTableBody');
+    const tableWrap    = document.getElementById('tableWrap');
+    const emptyState   = document.getElementById('emptyState');
     const resultsCount = document.getElementById('resultsCount');
+
+    tbody.innerHTML = '';
 
     if (all.length === 0) {
       tableWrap.style.display  = 'none';
@@ -477,8 +478,6 @@
 
     filtered.forEach((appt, rowNum) => {
       const status = appt.status || 'pending';
-      const idx    = appt._idx;
-
       const badgeClass = { confirmed: 'confirmed', pending: 'pending', cancelled: 'cancelled' }[status] || 'pending';
 
       const tr = document.createElement('tr');
@@ -491,13 +490,13 @@
         <td class="muted">${formatStylist(appt.stylist)}</td>
         <td>${formatDate(appt.date)}</td>
         <td class="muted">${esc(appt.time)}</td>
-        <td class="notes-cell" title="${esc(appt.notes || '')}">${appt.notes ? esc(appt.notes) : '<span style="opacity:0.3">—</span>'}</td>
+        <td class="notes-cell" title="${esc(appt.special_requests || '')}">${appt.special_requests ? esc(appt.special_requests) : '<span style="opacity:0.3">—</span>'}</td>
         <td><span class="status-badge ${badgeClass}">${status}</span></td>
         <td>
           <div class="status-btns">
-            <button class="s-btn confirm ${status === 'confirmed' ? 'active' : ''}" onclick="setStatus(${idx}, 'confirmed')">Confirm</button>
-            <button class="s-btn pending ${status === 'pending'   ? 'active' : ''}" onclick="setStatus(${idx}, 'pending')">Pending</button>
-            <button class="s-btn cancel  ${status === 'cancelled' ? 'active' : ''}" onclick="setStatus(${idx}, 'cancelled')">Cancel</button>
+            <button class="s-btn confirm ${status === 'confirmed' ? 'active' : ''}" onclick="setStatus('${appt.id}', 'confirmed')">Confirm</button>
+            <button class="s-btn pending ${status === 'pending'   ? 'active' : ''}" onclick="setStatus('${appt.id}', 'pending')">Pending</button>
+            <button class="s-btn cancel  ${status === 'cancelled' ? 'active' : ''}" onclick="setStatus('${appt.id}', 'cancelled')">Cancel</button>
           </div>
         </td>
       `;
@@ -514,13 +513,14 @@
       .replace(/"/g, '&quot;');
   }
 
-  function clearAll() {
-    const count = load().length;
+  async function clearAll() {
+    const all = await loadAll();
+    const count = all.length;
     if (count === 0) return;
     if (!confirm(`Delete all ${count} appointment${count !== 1 ? 's' : ''}? This cannot be undone.`)) return;
-    localStorage.removeItem(STORAGE_KEY);
-    updateStats();
-    renderTable();
+    await supabaseClient.from('appointments').delete().not('id', 'is', null);
+    await updateStats();
+    await renderTable();
   }
 
   // Init

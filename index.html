@@ -6,6 +6,7 @@
   <title>Éclat Beauty | Chicago's Premier Luxury Salon</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --deep-emerald: #1B4D3E;
@@ -1287,7 +1288,6 @@
         <div class="p-cat">Hair Services</div>
         <h3 class="p-title">The Hair Studio</h3>
         <div class="p-row"><span class="p-svc">Women's Cut &amp; Style</span><span class="p-price">$95+</span></div>
-        <div class="p-row"><span class="p-svc">Men's Cut &amp; Style</span><span class="p-price">$65+</span></div>
         <div class="p-row"><span class="p-svc">Balayage</span><span class="p-price">$250+</span></div>
         <div class="p-row"><span class="p-svc">Full Color</span><span class="p-price">$140+</span></div>
         <div class="p-row"><span class="p-svc">Highlights / Lowlights</span><span class="p-price">$180+</span></div>
@@ -1494,7 +1494,7 @@
   </div>
 
   <div class="footer-bottom">
-    <p class="f-copy">© 2024 Éclat Beauty. All rights reserved. Chicago, IL.</p>
+    <p class="f-copy">© 2026 Éclat Beauty. All rights reserved. Chicago, IL.</p>
     <div class="f-legal">
       <a href="#">Privacy Policy</a>
       <a href="#">Terms of Service</a>
@@ -1505,6 +1505,13 @@
 
 <!-- ─── SCRIPTS ─── -->
 <script>
+  /* Supabase */
+  const { createClient } = supabase;
+  const supabaseClient = createClient(
+    'https://cfrkxlgiddhduudetros.supabase.co',
+    'sb_publishable_2S6fpRRsn__B_2em4Q_vlA_omIM69Gs'
+  );
+
   /* Navbar scroll */
   const navbar = document.getElementById('navbar');
   window.addEventListener('scroll', () => {
@@ -1570,7 +1577,7 @@
   document.getElementById('dateInput').min = new Date().toISOString().split('T')[0];
 
   /* Form submit */
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     const required = [
@@ -1595,21 +1602,30 @@
 
     if (!valid) return;
 
-    const appt = {
-      name:      document.getElementById('nameInput').value.trim(),
-      phone:     document.getElementById('phoneInput').value.trim(),
-      email:     document.getElementById('emailInput').value.trim(),
-      service:   document.getElementById('serviceInput').value,
-      stylist:   document.getElementById('stylistInput').value,
-      date:      document.getElementById('dateInput').value,
-      time:      document.getElementById('timeInput').value,
-      notes:     document.getElementById('notesInput').value.trim(),
-      submittedAt: new Date().toISOString()
-    };
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'Sending…';
 
-    const existing = JSON.parse(localStorage.getItem('eclat_appointments') || '[]');
-    existing.push(appt);
-    localStorage.setItem('eclat_appointments', JSON.stringify(existing));
+    const { error } = await supabaseClient.from('appointments').insert([{
+      name:             document.getElementById('nameInput').value.trim(),
+      phone:            document.getElementById('phoneInput').value.trim(),
+      email:            document.getElementById('emailInput').value.trim(),
+      service:          document.getElementById('serviceInput').value,
+      stylist:          document.getElementById('stylistInput').value,
+      date:             document.getElementById('dateInput').value,
+      time:             document.getElementById('timeInput').value,
+      special_requests: document.getElementById('notesInput').value.trim(),
+      status:           'pending'
+    }]);
+
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Schedule Your Visit';
+
+    if (error) {
+      console.error(error);
+      alert('Something went wrong. Please try again or call us at (312) 555-0192.');
+      return;
+    }
 
     document.getElementById('apptForm').style.display = 'none';
     document.getElementById('apptSuccess').style.display = 'block';
