@@ -34,8 +34,11 @@ serve(async (req) => {
       }
     );
 
-    const data = await res.json();
-    return new Response(JSON.stringify(data), {
+    const text = await res.text();
+    console.log("Twilio response status:", res.status);
+    console.log("Twilio response body:", text);
+
+    return new Response(text, {
       status: res.ok ? 200 : 502,
       headers: { "Content-Type": "application/json" },
     });
